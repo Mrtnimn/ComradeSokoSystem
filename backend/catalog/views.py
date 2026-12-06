@@ -1,0 +1,95 @@
+from django.db.models import Case, IntegerField, Q, Value, When
+from django.utils import timezone
+from rest_framework import generics, permissions, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+
+from .filters import ListingFilter
+from .models import Category, Listing, ListingReport
+from .permissions import IsOwnerOrReadOnly
+from .serializers import CategorySerializer, ListingReportSerializer, ListingSerializer
+
+
+class CategoryListView(generics.ListAPIView):
+    queryset = Category.objects.all()
+    serializer_class = CategorySerializer
+    permission_classes = (permissions.AllowAny,)
+
+
+class ListingViewSet(viewsets.ModelViewSet):
+    serializer_class = ListingSerializer
+    permission_classes = (permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly)
+    lookup_field = 'slug'
+    filterset_class = ListingFilter
+    search_fields = ('title', 'description', 'pickup_area')
+    ordering_fields = ('price_kes', 'created_at', 'available_until', 'featured_until')
+
+    def get_queryset(self):
+        now = timezone.now()
+        qs = (
+            Listing.objects.select_related('seller', 'institution', 'category')
+            .prefetch_related('images')
+            .annotate(
+                is_currently_featured=Case(
+                    When(featured_until__gt=now, then=Value(1)),
+                    default=Value(0),
+                    output_field=IntegerField(),
+                )
+            )
+            .order_by('-is_currently_featured', '-created_at')
+        )
+        if self.action == 'list':
+            return qs.filter(status=Listing.Status.ACTIVE)
+        if self.action == 'mine':
+            return qs.filter(seller=self.request.user)
+        if self.request.user and self.request.user.is_authenticated:
+            return qs.filter(Q(status=Listing.Status.ACTIVE) | Q(seller=self.request.user))
+        return qs.filter(status=Listing.Status.ACTIVE)
+
+    def perform_create(self, serializer):
+        institution = serializer.validated_data.get('institution') or self.request.user.institution
+        if not institution:
+            raise ValidationError({'institution': 'Select an institution for this listing.'})
+        serializer.save(seller=self.request.user, institution=institution)
+
+    @action(detail=False, methods=['get'], permission_classes=[permissions.IsAuthenticated])
+    def mine(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        page = self.paginate_queryset(queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            return self.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return self.get_paginated_response(serializer.data)
+
+    @action(
+        detail=True,
+        methods=['post'],
+        url_path='mark-sold',
+        permission_classes=[permissions.IsAuthenticated, IsOwnerOrReadOnly],
+    )
+    def mark_sold(self, request, slug=None):
+        listing = self.get_object()
+        listing.status = Listing.Status.SOLD
+        listing.save(update_fields=['status', 'updated_at'])
+        return Response(self.get_serializer(listing).data, status=status.HTTP_200_OK)
+
+    @action(
+        detail=True,
+        methods=['post'],
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def report(self, request, slug=None):
+        listing = self.get_object()
+        if ListingReport.objects.filter(listing=listing, reporter=request.user).exists():
+            raise ValidationError({'listing': 'You have already reported this listing.'})
+        serializer = ListingReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        report = ListingReport.objects.create(
+            listing=listing,
+            reporter=request.user,
+            reason=serializer.validated_data['reason'],
+            details=serializer.validated_data.get('details', ''),
+        )
+        return Response(ListingReportSerializer(report).data, status=status.HTTP_201_CREATED)
