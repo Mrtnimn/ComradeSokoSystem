@@ -1,0 +1,61 @@
+.my-listings-page {
+  padding-block: var(--space-6);
+}
+
+.my-listings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.my-listing-row {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.my-listing-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.my-listing-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.my-listing-title a {
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.my-listing-title a:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
+
+.my-listing-meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.my-listing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .my-listing-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

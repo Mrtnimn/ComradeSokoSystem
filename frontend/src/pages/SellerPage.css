@@ -1,0 +1,34 @@
+.seller-page {
+  padding-block: var(--space-6);
+}
+
+.seller-header-card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.seller-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.seller-name {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.seller-meta {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.seller-section-heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+}

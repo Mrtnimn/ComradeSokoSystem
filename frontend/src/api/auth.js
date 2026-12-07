@@ -18,6 +18,11 @@ export async function fetchMe() {
   return response.data;
 }
 
+export async function updateMe(payload) {
+  const response = await apiClient.patch('/auth/me/', payload);
+  return response.data;
+}
+
 /**
  * Fetch all institutions by paginating ?page=N on our own base URL (capped at 20 pages)
  * and cache the result in memory for the session.

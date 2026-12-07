@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchMe, loginUser, registerUser } from '../api/auth';
+import { fetchMe, loginUser, registerUser, updateMe } from '../api/auth';
 import {
   clearTokens,
   getStoredRefreshToken,
@@ -93,6 +93,12 @@ export function AuthProvider({ children }) {
     setIsLoading(false);
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const updated = await updateMe(payload);
+    setUser(updated);
+    return updated;
+  }, []);
+
   const retryHydration = useCallback(() => {
     if (!getStoredRefreshToken()) {
       setUser(null);
@@ -115,6 +121,7 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        updateProfile,
         retryHydration,
       }}
     >
