@@ -1,8 +1,12 @@
+from urllib.parse import urlparse
+
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ImproperlyConfigured
 from rest_framework import serializers
 
 from accounts.models import Institution
 from accounts.serializers import InstitutionSerializer
+from .cloudinary_utils import parse_cloudinary_url
 from .models import Category, Listing, ListingImage, ListingReport
 
 User = get_user_model()
@@ -71,6 +75,31 @@ class ListingSerializer(serializers.ModelSerializer):
             'updated_at',
         )
         read_only_fields = ('id', 'slug', 'seller', 'featured_until', 'is_featured', 'created_at', 'updated_at')
+
+    def validate_image_urls(self, value):
+        if len(value) > 5:
+            raise serializers.ValidationError('You can attach at most 5 images per listing.')
+
+        configured_cloud = None
+        try:
+            configured_cloud, _, _ = parse_cloudinary_url()
+        except ImproperlyConfigured:
+            configured_cloud = None
+
+        for raw_url in value:
+            parsed = urlparse(raw_url)
+            if parsed.scheme != 'https' or parsed.netloc.lower() != 'res.cloudinary.com':
+                raise serializers.ValidationError(
+                    'Images must be HTTPS URLs hosted on res.cloudinary.com.'
+                )
+            path_parts = [part for part in parsed.path.split('/') if part]
+            if not path_parts:
+                raise serializers.ValidationError('Invalid Cloudinary image path.')
+            if configured_cloud and path_parts[0] != configured_cloud:
+                raise serializers.ValidationError(
+                    'Image URLs must belong to this application Cloudinary cloud.'
+                )
+        return value
 
     def _sync_images(self, listing, image_urls):
         listing.images.all().delete()

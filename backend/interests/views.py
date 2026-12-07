@@ -9,6 +9,7 @@ from .services import create_interest_and_notify
 class InterestCreateView(generics.CreateAPIView):
     serializer_class = InterestCreateSerializer
     permission_classes = (permissions.IsAuthenticated,)
+    throttle_scope = 'interest_create'
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

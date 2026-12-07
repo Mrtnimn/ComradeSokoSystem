@@ -1,24 +1,12 @@
-import re
 from urllib.parse import quote
 
 from django.conf import settings
 from django.core.mail import send_mail
 from rest_framework.exceptions import ValidationError
 
+from accounts.serializers import normalize_kenyan_phone
 from catalog.models import Listing
 from .models import Interest
-
-
-def normalize_kenyan_phone(phone: str) -> str:
-    """Normalize a Kenyan phone number to 254XXXXXXXXX digits for wa.me links."""
-    digits = re.sub(r'\D', '', phone or '')
-    if digits.startswith('0') and len(digits) == 10:
-        return f'254{digits[1:]}'
-    if (digits.startswith('7') or digits.startswith('1')) and len(digits) == 9:
-        return f'254{digits}'
-    if digits.startswith('254') and len(digits) == 12:
-        return digits
-    return ''
 
 
 def build_whatsapp_link(listing: Listing, buyer_message: str = '') -> str:

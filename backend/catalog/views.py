@@ -1,10 +1,14 @@
+from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Case, IntegerField, Q, Value, When
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from .cloudinary_utils import build_cloudinary_upload_signature
 from .filters import ListingFilter
 from .models import Category, Listing, ListingReport
 from .permissions import IsOwnerOrReadOnly
@@ -15,6 +19,22 @@ class CategoryListView(generics.ListAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
     permission_classes = (permissions.AllowAny,)
+
+
+class CloudinaryUploadSignatureView(APIView):
+    permission_classes = (permissions.IsAuthenticated,)
+    throttle_scope = 'cloudinary_signature'
+
+    @extend_schema(request=None, responses={200: dict, 503: dict})
+    def post(self, request):
+        try:
+            payload = build_cloudinary_upload_signature()
+        except ImproperlyConfigured:
+            return Response(
+                {'detail': 'Image upload is not configured on the server (missing CLOUDINARY_URL).'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        return Response(payload, status=status.HTTP_200_OK)
 
 
 class ListingViewSet(viewsets.ModelViewSet):
@@ -48,6 +68,10 @@ class ListingViewSet(viewsets.ModelViewSet):
         return qs.filter(status=Listing.Status.ACTIVE)
 
     def perform_create(self, serializer):
+        if not (self.request.user.phone or '').strip():
+            raise ValidationError(
+                {'phone': 'Add a Kenyan phone number to your profile before posting a listing.'}
+            )
         institution = serializer.validated_data.get('institution') or self.request.user.institution
         if not institution:
             raise ValidationError({'institution': 'Select an institution for this listing.'})
