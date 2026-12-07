@@ -25,10 +25,14 @@ load_dotenv(BASE_DIR / '.env')
 
 def _parse_env_list(value: str) -> list[str]:
     """Parse a comma-separated or bracketed env var into a clean string list."""
-    cleaned = value.strip()
+    cleaned = value.strip().strip("'\"")
     if cleaned.startswith('[') and cleaned.endswith(']'):
         cleaned = cleaned[1:-1]
-    return [item.strip().strip("'\"") for item in cleaned.split(',') if item.strip().strip("'\"")]
+    return [
+        item.strip().strip("'\"")
+        for item in cleaned.split(',')
+        if item.strip().strip("'\"[]")
+    ]
 
 
 # Quick-start development settings - unsuitable for production
@@ -41,6 +45,9 @@ SECRET_KEY = os.environ.get('SECRET_KEY', '')
 DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('true', '1', 'yes')
 
 ALLOWED_HOSTS = _parse_env_list(os.environ.get('ALLOWED_HOSTS', ''))
+CORS_ALLOWED_ORIGINS = [
+    origin.rstrip('/') for origin in _parse_env_list(os.environ.get('CORS_ALLOWED_ORIGINS', ''))
+]
 
 
 # Application definition
@@ -52,6 +59,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'corsheaders',
     'rest_framework',
     'django_filters',
     'drf_spectacular',
@@ -64,6 +72,7 @@ AUTH_USER_MODEL = 'accounts.User'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
