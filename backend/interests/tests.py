@@ -1,5 +1,8 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -119,3 +122,44 @@ class InterestsAPITests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertEqual(res.data['count'], 1)
         self.assertEqual(res.data['results'][0]['listing_title'], '3x6 Mattress')
+
+    def test_sold_listing_rejects_new_interest(self):
+        self.listing.status = Listing.Status.SOLD
+        self.listing.save(update_fields=['status'])
+        self.client.force_authenticate(user=self.buyer)
+        res = self.client.post(
+            reverse('interest-create'),
+            {'listing': self.listing.id},
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_interest_create_is_throttled(self):
+        cache.clear()
+        second_listing = Listing.objects.create(
+            seller=self.seller,
+            institution=self.institution,
+            category=self.category,
+            title='Study Desk',
+            description='Wooden desk',
+            price_kes=2500,
+            pickup_area='Kahawa',
+        )
+        self.client.force_authenticate(user=self.buyer)
+        with patch(
+            'rest_framework.throttling.ScopedRateThrottle.THROTTLE_RATES',
+            {'interest_create': '1/hour'},
+        ):
+            first = self.client.post(
+                reverse('interest-create'),
+                {'listing': self.listing.id},
+                format='json',
+            )
+            second = self.client.post(
+                reverse('interest-create'),
+                {'listing': second_listing.id},
+                format='json',
+            )
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        cache.clear()

@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from accounts.models import Institution
+from csoko.settings import _parse_env_list
 
 User = get_user_model()
 
@@ -140,3 +141,60 @@ class AccountsAPITests(APITestCase):
         self.assertEqual(res.status_code, status.HTTP_200_OK)
         self.assertIn('results', res.data)
         self.assertEqual(res.data['count'], 1)
+
+    def test_phone_normalized_on_register_and_me_patch(self):
+        res = self.client.post(
+            reverse('auth-register'),
+            {
+                'email': 'phone.test@uonbi.ac.ke',
+                'password': 'StrongPassword123!',
+                'first_name': 'Brian',
+                'last_name': 'Kiprotich',
+                'phone': '0712 345 678',
+                'institution': self.institution.id,
+            },
+            format='json',
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(res.data['user']['phone'], '254712345678')
+
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {res.data['access']}")
+        bad_patch = self.client.patch(
+            reverse('auth-me'),
+            {'phone': '12345'},
+            format='json',
+        )
+        self.assertEqual(bad_patch.status_code, status.HTTP_400_BAD_REQUEST)
+
+        good_patch = self.client.patch(
+            reverse('auth-me'),
+            {'phone': '+254 722 111 222'},
+            format='json',
+        )
+        self.assertEqual(good_patch.status_code, status.HTTP_200_OK)
+        self.assertEqual(good_patch.data['phone'], '254722111222')
+
+    def test_public_seller_profile_bounded_queries(self):
+        seller = User.objects.create_user(
+            email='bounded.seller@uonbi.ac.ke',
+            password='StrongPassword123!',
+            first_name='Grace',
+            last_name='Mutua',
+            institution=self.institution,
+        )
+        url = reverse('seller-detail', kwargs={'slug': seller.slug})
+        with self.assertNumQueries(1):
+            res = self.client.get(url)
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_parse_env_list(self):
+        self.assertEqual(_parse_env_list(''), [])
+        self.assertEqual(_parse_env_list('[]'), [])
+        self.assertEqual(
+            _parse_env_list('localhost, 127.0.0.1'),
+            ['localhost', '127.0.0.1'],
+        )
+        self.assertEqual(
+            _parse_env_list("['http://localhost:5173', 'https://comradesoko.vercel.app']"),
+            ['http://localhost:5173', 'https://comradesoko.vercel.app'],
+        )
