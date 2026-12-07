@@ -118,16 +118,40 @@ export function setAuthFailureHandler(handler) {
   };
 }
 
-function isSkippedAuthUrl(url) {
+const SKIPPED_AUTH_PATHS = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/refresh',
+]);
+
+function normalizeRequestPath(url) {
   if (!url) {
-    return false;
+    return '';
   }
-  const pathOnly = url.split('?')[0].replace(/\/+$/, '');
-  return (
-    pathOnly.endsWith('/auth/login') ||
-    pathOnly.endsWith('/auth/register') ||
-    pathOnly.endsWith('/auth/refresh')
-  );
+  let rawPath = url.split('?')[0].split('#')[0];
+  if (/^https?:\/\//i.test(rawPath)) {
+    try {
+      rawPath = new URL(rawPath).pathname;
+    } catch {
+      return '';
+    }
+  }
+  if (baseURL) {
+    try {
+      const basePath = new URL(baseURL, 'http://localhost').pathname.replace(/\/+$/, '');
+      if (basePath && rawPath.startsWith(basePath)) {
+        rawPath = rawPath.slice(basePath.length);
+      }
+    } catch {
+      // Fall back to rawPath if baseURL is malformed.
+    }
+  }
+  const normalized = rawPath.replace(/\/+$/, '');
+  return normalized.startsWith('/') ? normalized : `/${normalized}`;
+}
+
+function isSkippedAuthUrl(url) {
+  return SKIPPED_AUTH_PATHS.has(normalizeRequestPath(url));
 }
 
 const rawClient = axios.create({
@@ -202,7 +226,7 @@ const apiClient = axios.create({
 apiClient.interceptors.request.use(
   (config) => {
     beginRequestTimer();
-    if (accessToken && !config.headers.Authorization) {
+    if (accessToken && !isSkippedAuthUrl(config.url) && !config.headers.Authorization) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
     return config;
