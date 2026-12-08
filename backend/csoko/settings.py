@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'accounts',
     'catalog',
     'interests',
+    'payments',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -176,6 +177,9 @@ DARAJA = {
     "MPESA_EXPRESS_SHORTCODE": os.environ.get("MPESA_EXPRESS_SHORTCODE"),
 }
 
+FEATURED_PRICE_KES = int(os.environ.get("FEATURED_PRICE_KES") or 20)
+FEATURED_DAYS = int(os.environ.get("FEATURED_DAYS") or 7)
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
@@ -196,6 +200,7 @@ REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_RATES': {
         'interest_create': '20/hour',
         'cloudinary_signature': '30/hour',
+        'payment_feature': '15/hour',
     },
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
