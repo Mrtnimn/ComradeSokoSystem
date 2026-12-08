@@ -2,17 +2,21 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getErrorMessages } from '../api/errors';
 import { fetchMyListings, markListingSold } from '../api/listings';
+import FeatureListingModal from '../components/FeatureListingModal';
 import Pagination from '../components/Pagination';
 import StateBanner from '../components/StateBanner';
+import { useAuth } from '../context/useAuth';
 import { useListings } from '../hooks/useListings';
 import { formatKes, LIFECYCLE_LABELS, STATUS_LABELS } from '../utils/format';
 import './MyListingsPage.css';
 
 export default function MyListingsPage() {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Math.max(1, Number(searchParams.get('page') || 1));
   const [actionError, setActionError] = useState('');
   const [busySlug, setBusySlug] = useState('');
+  const [featuringListing, setFeaturingListing] = useState(null);
 
   const { items, count, hasNext, hasPrev, loading, error, reload } = useListings(
     `mine:${page}`,
@@ -106,14 +110,23 @@ export default function MyListingsPage() {
                     Edit
                   </Link>
                   {listing.status === 'active' ? (
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={busySlug === listing.slug}
-                      onClick={() => handleMarkSold(listing.slug)}
-                    >
-                      {busySlug === listing.slug ? 'Updating...' : 'Mark as sold'}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setFeaturingListing(listing)}
+                      >
+                        {listing.is_featured ? 'Extend featured' : 'Feature with M-Pesa'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        disabled={busySlug === listing.slug}
+                        onClick={() => handleMarkSold(listing.slug)}
+                      >
+                        {busySlug === listing.slug ? 'Updating...' : 'Mark as sold'}
+                      </button>
+                    </>
                   ) : null}
                 </div>
               </article>
@@ -128,6 +141,15 @@ export default function MyListingsPage() {
           />
         </>
       )}
+
+      {featuringListing ? (
+        <FeatureListingModal
+          listing={featuringListing}
+          defaultPhone={user?.phone || ''}
+          onClose={() => setFeaturingListing(null)}
+          onSuccess={reload}
+        />
+      ) : null}
     </div>
   );
 }
