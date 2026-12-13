@@ -397,3 +397,51 @@ class CatalogAPITests(APITestCase):
         with self.assertNumQueries(3):
             res = self.client.get(reverse('listing-mine'))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
+
+    def test_ordering_available_until_and_featured_until_places_nulls_last(self):
+        now = timezone.now()
+        today = timezone.localdate()
+        self.listing.available_until = None
+        self.listing.featured_until = None
+        self.listing.save(update_fields=['available_until', 'featured_until'])
+
+        earlier = Listing.objects.create(
+            seller=self.owner,
+            institution=self.uon,
+            category=self.cat_books,
+            title='Earlier Leaver Item',
+            description='Leaving soon',
+            price_kes=500,
+            pickup_area='Main',
+            available_until=today + timedelta(days=2),
+            featured_until=now + timedelta(days=2),
+        )
+        later = Listing.objects.create(
+            seller=self.owner,
+            institution=self.uon,
+            category=self.cat_books,
+            title='Later Leaver Item',
+            description='Leaving later',
+            price_kes=600,
+            pickup_area='Main',
+            available_until=today + timedelta(days=10),
+            featured_until=now + timedelta(days=10),
+        )
+
+        for param, expected_first, expected_last in [
+            ('available_until', earlier.slug, self.listing.slug),
+            ('-available_until', later.slug, self.listing.slug),
+            ('featured_until', earlier.slug, self.listing.slug),
+            ('-featured_until', later.slug, self.listing.slug),
+        ]:
+            res = self.client.get(reverse('listing-list'), {'ordering': param})
+            self.assertEqual(res.status_code, status.HTTP_200_OK)
+            slugs = [item['slug'] for item in res.data['results']]
+            self.assertEqual(slugs[0], expected_first, f'Failed first for {param}')
+            self.assertEqual(slugs[-1], expected_last, f'Failed last for {param}')
+
+    def test_health_check_endpoint(self):
+        with self.assertNumQueries(0):
+            res = self.client.get(reverse('health-check'))
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(res.data, {'status': 'ok'})

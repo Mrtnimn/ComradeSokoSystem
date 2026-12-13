@@ -1,10 +1,12 @@
 from django.core.exceptions import ImproperlyConfigured
-from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models import Case, F, IntegerField, Q, Value, When
 from django.utils import timezone
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -37,10 +39,32 @@ class CloudinaryUploadSignatureView(APIView):
         return Response(payload, status=status.HTTP_200_OK)
 
 
+class NullsLastOrderingFilter(OrderingFilter):
+    """Ensure NULL dates sort last in both ascending and descending order across SQLite and Postgres."""
+
+    NULLS_LAST_FIELDS = {'available_until', 'featured_until'}
+
+    def filter_queryset(self, request, queryset, view):
+        ordering = self.get_ordering(request, queryset, view)
+        if not ordering:
+            return queryset
+        expressions = []
+        for field in ordering:
+            descending = field.startswith('-')
+            name = field[1:] if descending else field
+            if name in self.NULLS_LAST_FIELDS:
+                expr = F(name).desc(nulls_last=True) if descending else F(name).asc(nulls_last=True)
+                expressions.append(expr)
+            else:
+                expressions.append(field)
+        return queryset.order_by(*expressions)
+
+
 class ListingViewSet(viewsets.ModelViewSet):
     serializer_class = ListingSerializer
     permission_classes = (permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly)
     lookup_field = 'slug'
+    filter_backends = (DjangoFilterBackend, SearchFilter, NullsLastOrderingFilter)
     filterset_class = ListingFilter
     search_fields = ('title', 'description', 'pickup_area')
     ordering_fields = ('price_kes', 'created_at', 'available_until', 'featured_until')
