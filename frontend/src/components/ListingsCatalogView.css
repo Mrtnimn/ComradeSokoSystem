@@ -28,10 +28,35 @@
   margin-bottom: var(--space-6);
 }
 
+.filter-top-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.filter-field--search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.filter-mobile-toggle {
+  flex-shrink: 0;
+  min-height: 2.35rem;
+}
+
 .filter-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-3);
+}
+
+.filter-secondary-grid {
+  display: none;
+  margin-top: var(--space-3);
+}
+
+.filter-secondary-grid.is-open {
+  display: grid;
 }
 
 .filter-field {
@@ -85,10 +110,6 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .filter-field--wide {
-    grid-column: span 2;
-  }
-
   .listings-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -99,6 +120,14 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+
+  .filter-mobile-toggle {
+    display: none;
+  }
+
+  .filter-secondary-grid {
+    display: grid;
   }
 
   .filter-grid {

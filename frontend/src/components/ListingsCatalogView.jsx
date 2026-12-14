@@ -19,6 +19,7 @@ export default function ListingsCatalogView({
   const urlSearch = searchParams.get('search') || '';
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const { institutions } = useInstitutions();
   const { categories } = useCategories();
 
@@ -89,6 +90,19 @@ export default function ListingsCatalogView({
     apiParams,
   );
 
+  const secondaryKeys = [
+    'institution',
+    'category',
+    'listing_type',
+    'kind',
+    ...(showLifecycleFilter ? ['lifecycle_stage'] : []),
+    ...(showAvailableBefore ? ['available_before'] : []),
+    'min_price',
+    'max_price',
+    'ordering',
+  ];
+  const activeSecondaryCount = secondaryKeys.filter((k) => Boolean(searchParams.get(k))).length;
+
   function clearFilters() {
     setSearchInput('');
     setSearchParams(new URLSearchParams());
@@ -117,8 +131,8 @@ export default function ListingsCatalogView({
       </header>
 
       <section className="catalog-filters" aria-label="Filter listings">
-        <div className="filter-grid">
-          <div className="filter-field filter-field--wide">
+        <div className="filter-top-row">
+          <div className="filter-field filter-field--search">
             <label htmlFor="filter-search">Search</label>
             <input
               id="filter-search"
@@ -128,6 +142,25 @@ export default function ListingsCatalogView({
               onChange={(e) => setSearchInput(e.target.value)}
             />
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm filter-mobile-toggle"
+            aria-expanded={mobileFiltersOpen}
+            aria-controls="catalog-secondary-filters"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+          >
+            {mobileFiltersOpen
+              ? 'Hide filters'
+              : activeSecondaryCount > 0
+                ? `Filters (${activeSecondaryCount})`
+                : 'Filters'}
+          </button>
+        </div>
+
+        <div
+          id="catalog-secondary-filters"
+          className={`filter-grid filter-secondary-grid ${mobileFiltersOpen ? 'is-open' : ''}`}
+        >
 
           <div className="filter-field">
             <label htmlFor="filter-institution">Institution</label>
