@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { fetchListings } from '../api/listings';
 
 export function useListings(paramsKey, params, fetcher = fetchListings) {
@@ -51,11 +51,10 @@ export function useListings(paramsKey, params, fetcher = fetchListings) {
         if (requestIdRef.current !== requestId) {
           return;
         }
-        const messages = getErrorMessages(err, 'Could not load listings.');
         setState((prev) => ({
           ...prev,
           loading: false,
-          error: messages[0],
+          error: getFirstErrorMessage(err, 'Could not load listings.'),
         }));
       });
 

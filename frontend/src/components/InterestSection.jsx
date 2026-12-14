@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { createInterest } from '../api/interests';
 import { markListingSold, reportListing } from '../api/listings';
 import { REPORT_REASONS } from '../utils/format';
@@ -32,7 +32,7 @@ export default function InterestSection({ listing, user, isAuthenticated, onList
       const data = await createInterest({ listing: listing.id, message });
       setInterestResult(data);
     } catch (err) {
-      setInterestError(getErrorMessages(err, 'Could not send your interest.')[0]);
+      setInterestError(getFirstErrorMessage(err, 'Could not send your interest.'));
     } finally {
       setSubmitting(false);
     }
@@ -45,7 +45,7 @@ export default function InterestSection({ listing, user, isAuthenticated, onList
       const updated = await markListingSold(listing.slug);
       onListingUpdated(updated);
     } catch (err) {
-      setOwnerError(getErrorMessages(err, 'Could not mark listing as sold.')[0]);
+      setOwnerError(getFirstErrorMessage(err, 'Could not mark listing as sold.'));
     } finally {
       setMarkingSold(false);
     }
@@ -60,7 +60,7 @@ export default function InterestSection({ listing, user, isAuthenticated, onList
       setReportDone(true);
       setReportOpen(false);
     } catch (err) {
-      setReportError(getErrorMessages(err, 'Could not submit report.')[0]);
+      setReportError(getFirstErrorMessage(err, 'Could not submit report.'));
     } finally {
       setReportSubmitting(false);
     }

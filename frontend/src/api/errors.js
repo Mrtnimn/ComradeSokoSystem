@@ -71,3 +71,37 @@ export function getErrorMessages(error) {
 
   return result;
 }
+
+function formatFieldLabel(key) {
+  return key
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+/**
+ * Flatten DRF general and field-level errors into a non-empty array of strings.
+ */
+export function flattenErrorMessages(error, fallback = 'Something went wrong. Please try again.') {
+  const { general, fields } = getErrorMessages(error);
+  const fieldMessages = Object.entries(fields).map(
+    ([key, msgs]) => `${formatFieldLabel(key)}: ${msgs.join(' ')}`,
+  );
+  const combined = [...general, ...fieldMessages];
+
+  if (
+    combined.length === 0 ||
+    (fieldMessages.length === 0 &&
+      general.length === 1 &&
+      general[0] === 'Request failed. Please check your input and try again.')
+  ) {
+    return [fallback];
+  }
+  return combined;
+}
+
+/**
+ * Return the first human-readable error message from an API error.
+ */
+export function getFirstErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  return flattenErrorMessages(error, fallback)[0];
+}

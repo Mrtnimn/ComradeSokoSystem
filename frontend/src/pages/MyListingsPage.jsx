@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { fetchMyListings, markListingSold } from '../api/listings';
 import FeatureListingModal from '../components/FeatureListingModal';
 import Pagination from '../components/Pagination';
@@ -31,7 +31,7 @@ export default function MyListingsPage() {
       await markListingSold(slug);
       reload();
     } catch (err) {
-      setActionError(getErrorMessages(err, 'Could not mark listing as sold.')[0]);
+      setActionError(getFirstErrorMessage(err, 'Could not mark listing as sold.'));
     } finally {
       setBusySlug('');
     }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { uploadListingImage } from '../api/listings';
 import { getCloudinaryUrl } from '../utils/format';
 
@@ -25,10 +25,10 @@ export default function ListingImageUploader({ imageUrls, onChange }) {
       onChange([...imageUrls, ...uploaded]);
     } catch (err) {
       setUploadError(
-        getErrorMessages(
+        getFirstErrorMessage(
           err,
           'Image upload is unavailable right now. You can still post your listing without photos.',
-        )[0],
+        ),
       );
     } finally {
       setUploading(false);
@@ -52,7 +52,7 @@ export default function ListingImageUploader({ imageUrls, onChange }) {
         onChange={handleFileSelect}
       />
       <p className="field-hint">
-        Upload up to 5 photos (JPG, PNG, WebP) directly to Cloudinary. The first photo becomes the cover.
+        Upload up to 5 photos (JPG, PNG, WebP). The first photo becomes the cover — listings with clear photos get more student interest.
       </p>
 
       {uploading ? (

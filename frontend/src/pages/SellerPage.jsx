@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { fetchSeller } from '../api/listings';
 import ListingCard from '../components/ListingCard';
 import Pagination from '../components/Pagination';
@@ -23,7 +23,7 @@ export default function SellerPage() {
     setSellerError('');
     fetchSeller(slug)
       .then((data) => setSeller(data))
-      .catch((err) => setSellerError(getErrorMessages(err, 'Could not load seller profile.')[0]))
+      .catch((err) => setSellerError(getFirstErrorMessage(err, 'Could not load seller profile.')))
       .finally(() => setSellerLoading(false));
   }, [slug]);
 

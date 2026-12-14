@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import {
   fetchFeaturedConfig,
   fetchPaymentStatus,
@@ -65,7 +65,7 @@ export default function FeatureListingModal({ listing, defaultPhone = '', onClos
       setPayment(created);
       setCooldown(60);
     } catch (err) {
-      setError(getErrorMessages(err, 'Could not start M-Pesa payment.')[0]);
+      setError(getFirstErrorMessage(err, 'Could not start M-Pesa payment.'));
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +82,7 @@ export default function FeatureListingModal({ listing, defaultPhone = '', onClos
         onSuccess();
       }
     } catch (err) {
-      setError(getErrorMessages(err, 'Could not check payment status.')[0]);
+      setError(getFirstErrorMessage(err, 'Could not check payment status.'));
     } finally {
       setChecking(false);
     }
@@ -105,7 +105,7 @@ export default function FeatureListingModal({ listing, defaultPhone = '', onClos
         <p className="feature-modal-summary">
           Promote <strong>{listing.title}</strong> at the top of browse results for{' '}
           <strong>{config.featured_days} days</strong> for{' '}
-          <strong>KES {config.featured_price_kes}</strong> (sandbox).
+          <strong>KES {config.featured_price_kes}</strong>.
         </p>
 
         {error ? (

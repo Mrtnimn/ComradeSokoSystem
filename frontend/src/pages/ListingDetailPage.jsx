@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getErrorMessages } from '../api/errors';
+import { getFirstErrorMessage } from '../api/errors';
 import { fetchListingBySlug } from '../api/listings';
 import InterestSection from '../components/InterestSection';
 import StateBanner from '../components/StateBanner';
@@ -34,7 +34,7 @@ export default function ListingDetailPage() {
         setActiveImageIdx(0);
       })
       .catch((err) => {
-        setError(getErrorMessages(err, 'Could not load this listing.')[0]);
+        setError(getFirstErrorMessage(err, 'Could not load this listing.'));
       })
       .finally(() => {
         setLoading(false);

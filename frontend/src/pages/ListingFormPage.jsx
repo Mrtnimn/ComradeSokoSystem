@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { getErrorMessages } from '../api/errors';
+import { flattenErrorMessages, getFirstErrorMessage } from '../api/errors';
 import { createListing, fetchListingBySlug, updateListing } from '../api/listings';
 import ListingImageUploader from '../components/ListingImageUploader';
 import StateBanner from '../components/StateBanner';
@@ -76,7 +76,7 @@ export default function ListingFormPage() {
       })
       .catch((err) => {
         if (active) {
-          setLoadError(getErrorMessages(err, 'Could not load listing for editing.')[0]);
+          setLoadError(getFirstErrorMessage(err, 'Could not load listing for editing.'));
         }
       })
       .finally(() => {
@@ -91,7 +91,11 @@ export default function ListingFormPage() {
   }, [isEdit, slug, user?.slug]);
 
   function handleChange(field, value) {
-    setForm((prev) => ({ ...prev, [field]: value }));
+    setForm((prev) => ({
+      ...prev,
+      [field]: value,
+      ...(field === 'kind' && value === 'service' ? { condition: '' } : {}),
+    }));
   }
 
   async function handleSubmit(event) {
@@ -124,7 +128,7 @@ export default function ListingFormPage() {
 
       navigate(`/listings/${saved.slug}`, { replace: true });
     } catch (err) {
-      setFormErrors(getErrorMessages(err, 'Could not save listing. Check the fields below.'));
+      setFormErrors(flattenErrorMessages(err, 'Could not save listing. Check the fields below.'));
     } finally {
       setSubmitting(false);
     }
@@ -284,20 +288,22 @@ export default function ListingFormPage() {
               />
             </div>
 
-            <div className="form-field">
-              <label htmlFor="listing-condition">Condition</label>
-              <select
-                id="listing-condition"
-                value={form.condition}
-                onChange={(e) => handleChange('condition', e.target.value)}
-              >
-                <option value="">Not specified</option>
-                <option value="new">New</option>
-                <option value="like_new">Like New</option>
-                <option value="good">Good</option>
-                <option value="fair">Fair</option>
-              </select>
-            </div>
+            {form.kind !== 'service' ? (
+              <div className="form-field">
+                <label htmlFor="listing-condition">Condition</label>
+                <select
+                  id="listing-condition"
+                  value={form.condition}
+                  onChange={(e) => handleChange('condition', e.target.value)}
+                >
+                  <option value="">Not specified</option>
+                  <option value="new">New</option>
+                  <option value="like_new">Like New</option>
+                  <option value="good">Good</option>
+                  <option value="fair">Fair</option>
+                </select>
+              </div>
+            ) : null}
 
             <div className="form-field">
               <label htmlFor="listing-until">Available until (move-out date)</label>
