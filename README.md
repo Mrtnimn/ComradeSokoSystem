@@ -1,150 +1,246 @@
 # ComradeSoko
 
-**A student campus marketplace for Kenya built around the student lifecycle: moving in, swapping mid-semester, and clearing out before graduation.**
+**A Kenyan campus marketplace built around the student semester lifecycle: moving in, swapping mid-stay, and clearing out before graduation.**
 
-- **Live Web App:** [https://comradesoko.vercel.app](https://comradesoko.vercel.app)
-- **Live API & Interactive Docs:** [https://comradesoko-api.onrender.com/api/docs/](https://comradesoko-api.onrender.com/api/docs/)
-- **Health Check:** [https://comradesoko-api.onrender.com/api/health/](https://comradesoko-api.onrender.com/api/health/)
-
-> **Important Scope & Payment Notice:**
-> M-Pesa featured-listing payments run on **Safaricom Daraja Sandbox only**. Production M-Pesa acceptance requires a registered business PayBill or Till number and Safaricom Go-Live approval. Buyers and sellers settle item purchases in person on campus—there is no escrow or in-app delivery.
+- **Live Web App:** [comradesoko.vercel.app](https://comradesoko.vercel.app)
+- **Live API & Docs:** [comradesoko-api.onrender.com/api/docs/](https://comradesoko-api.onrender.com/api/docs/)
+- **Health Check:** [comradesoko-api.onrender.com/api/health/](https://comradesoko-api.onrender.com/api/health/)
 
 ---
 
-## Part 1: Overview (For Hiring Managers, Instructors & Campus Users)
+## Overview 
 
-### What Problem Does ComradeSoko Solve?
-Every semester across Kenyan universities, colleges, and TVETs, thousands of graduating or transferring students sell mattresses, induction cookers, textbooks, study desks, and laptops at the exact same time incoming first-year students are arriving and buying those exact items. Existing channels—crowded WhatsApp groups and generic classifieds—lose posts in chat noise, lack campus filtering, and expose phone numbers publicly.
+### Why ComradeSoko Exists (The Problem)
+Every semester across Kenyan universities, colleges, TVETs, and polytechnics, thousands of students face the same two bottlenecks:
+1. **Incoming freshers** spend days and extra money hunting down mattresses, kettles, study lamps, calculators, and first-year textbooks from scattered WhatsApp groups.
+2. **Graduating or shifting students** struggle to sell bulky hostel furniture and appliances before move-out day, often leaving items behind or selling at steep losses.
 
-**ComradeSoko** structures campus buying and selling around three predictable student moments:
+General classifieds and noisy WhatsApp groups bury campus items under unrelated listings from across the country. **ComradeSoko** solves this by organizing listings by **institution** and **student lifecycle stage**:
 
-1. **Fresher Starter (`/fresher-starter`)**: Day-one hostel essentials (mattresses, kettles, calculators, first-year books) from seniors at your own institution.
-2. **Mid-Stay Swaps (`/browse`)**: Buy, sell, swap, or post "Wanted" requests for laptops, routers, lab coats, and tutoring mid-semester.
-3. **Leavers' Clearance (`/leavers-clearance`)**: Outgoing students attach an `available_until` move-out date so incoming students can pick up items before graduation or hostel clearance.
+| Stage | Who It Helps | What Makes It Different |
+|---|---|---|
+| **Fresher Starter** | Incoming first-years | Curated day-one hostel essentials (mattresses, induction cookers, calculators, lab coats, textbooks) near your campus gate. |
+| **Mid-Stay Swaps** | Continuing students | Buy, sell, or swap laptops, routers, bicycles, and academic services within your institution. |
+| **Leavers' Clearance** | Finalists & moving students | Includes a **move-out deadline (`available_until`)** sorted by urgency so incoming buyers pick up items before departure. |
 
-### Key User Features
-- **Instant Campus Search & Filtering:** Filter by institution (universities, colleges, TVETs, polytechnics), category, item/service kind, sale/swap/wanted type, lifecycle stage, and KES price range.
-- **Student Email Trust Badge:** Users who register with a `.ac.ke` institutional email receive a **Student email** badge. *(Design trade-off: we check the `.ac.ke` domain rather than collecting national/student ID photos to avoid holding sensitive ID documents under Kenya's Data Protection Act, 2019.)*
-- **Privacy-First Contact (`"I'm interested"`):** Public listing and seller pages (`/s/<slug>`) never expose emails or phone numbers. When a logged-in buyer taps **"I'm interested"**, ComradeSoko records the interest, emails the seller, shows the inquiry in the seller's **Inbox**, and gives the buyer a pre-filled WhatsApp (`https://wa.me/...`) link.
-- **Seller Controls:** Post listings with up to 5 photos (uploaded directly to Cloudinary), edit items, mark items as **Sold**, or report suspicious listings for Django Admin moderation.
-- **Featured Listings via M-Pesa Express (Sandbox):** Sellers can promote active listings to the top of browse results for 7 days (default KES 20, configurable) via M-Pesa STK Push.
+### How It Works for Students (3 Simple Steps)
+1. **Find what you need:** Search by keyword, institution, category, listing type (*For Sale*, *Swap*, *Wanted*), or price.
+2. **Tap "I'm interested":** Authenticated buyers send a short message; ComradeSoko emails the seller and generates a prefilled WhatsApp (`wa.me`) link so negotiations continue where students already chat.
+3. **Meet on campus & pay in person:** Students inspect the item in daylight at a campus pickup point and settle directly. Sellers can optionally promote a listing to the top of search results using **M-Pesa Express (STK Push)** in this sandbox demo.
 
-### 5-Minute Live Demo Script
-1. **Home & Lifecycle Browse:** Open [https://comradesoko.vercel.app](https://comradesoko.vercel.app), search `"Casio"` from the Hero bar, or tap a category chip and visit **Fresher Starter** and **Leavers' Clearance**.
-2. **Account & Trust Boundary:** Register with a `.ac.ke` email (or log in) and note the **Student email** badge. Open `/api/listings/` or `/s/<slug>` to confirm no `email` or `phone` fields are exposed publicly.
-3. **Post & Connect:** Create a listing with Cloudinary photos, then (from a second buyer account) tap **"I'm interested"** to see the seller email notification, seller **Inbox**, and pre-filled `wa.me` link.
-4. **M-Pesa Featured Flow (Sandbox):** In **My Listings**, click **"Feature with M-Pesa"**, enter Safaricom's sandbox test number `254708374149` *(Safaricom's sandbox does not send prompts to real phones, so we use their test number and show the live callback arriving)*, and watch the status poll update from `pending` to the callback result recorded in Django Admin (**Featured payments**).
+### Scope, Trust & Honest Boundaries
+- **Privacy by default:** Seller phone numbers and email addresses are **never** exposed in public listing or seller API responses. Contact details are only shared through the authenticated *"I'm interested"* workflow.
+- **`.ac.ke` student email badge:** Accounts registered with a `.ac.ke` email receive a **Student email** badge. We deliberately chose domain validation over uploading national/student ID photos to protect student privacy under Kenya's Data Protection Act, 2019 (see tradeoffs below).
+- **M-Pesa Sandbox Only:** Listing promotion payments (`KES 20` for `7 days`) run on **Safaricom Daraja Sandbox**. Taking real money in production requires a registered business PayBill/Till and Safaricom Go-Live approval.
+- **No escrow or delivery:** ComradeSoko does not hold buyer funds between students; buyers and sellers meet in person on campus.
 
 ---
 
-## Part 2: Technical Architecture (For Engineers & Reviewers)
+## Technical Architecture & Developer's Guide
+
+### Tech Stack
+
+| Layer | Technology | Rationale |
+|---|---|---|
+| **Backend** | Python, Django 6.1, Django REST Framework, SimpleJWT, `django-filter`, `drf-spectacular` | Clean modular separation, strong ORM constraints, built-in Admin moderation, and auto-generated OpenAPI/Swagger docs. |
+| **Database** | SQLite (dev) / PostgreSQL (prod) via `dj-database-url` | Zero-friction local setup with seamless switch to managed Postgres in production; queries avoid Postgres-only extensions so behavior matches across environments. |
+| **Media** | Cloudinary (direct browser upload via server-generated SHA-1 signature) | Keeps image bytes off the Django server and applies on-the-fly resizing (`f_auto,q_auto,w_600,h_450`) to save mobile data. |
+| **Payments** | Safaricom Daraja 3.0 M-Pesa Express (STK Push + STK Query, Sandbox) | Asynchronous STK initiation, DB-shared OAuth token cache, idempotent callback handling, and conservative reconciliation. |
+| **Frontend** | React 19, Vite 8, React Router 7, Axios, Plain CSS + Design Tokens (`tokens.css`) | Small production bundle (`~120 kB` gzipped JS) with zero UI-kit overhead, WCAG-checked contrast, and mobile-first (`360px`) responsiveness. |
+| **Hosting** | Render (Django + Gunicorn + WhiteNoise + Postgres) & Vercel (React SPA) | Free-tier friendly deployment with cold-start tolerance built into the client. |
 
 ### System Architecture
 
 ```mermaid
 flowchart LR
-    User["Student Browser (Mobile / Desktop)"] -->|"HTTPS SPA"| Vercel["React 19 + Vite (Vercel)"]
-    Vercel -->|"JWT REST API (Axios)"| Render["Django 6 + DRF (Render / Gunicorn)"]
-    Vercel -->|"Signed Direct Upload"| Cloudinary["Cloudinary CDN"]
-    Render -->|"dj-database-url"| DB["PostgreSQL (Prod) / SQLite (Dev)"]
-    Render -->|"OAuth, STK Push, STK Query"| Daraja["Safaricom Daraja Sandbox"]
-    Daraja -->|"Async POST /api/payments/callback/<token>/"| Render
-    Render -->|"Email Notification"| Email["SMTP / Console Email Backend"]
+    User["Student Browser (Mobile/Desktop)"] -->|"Static SPA (HTTPS)"| Vercel["Vercel (React+Vite)"]
+    Vercel -->|"REST JSON+JWT Bearer (60s timeout)"| Render["Render Web Service (Django+DRF+Gunicorn)"]
+    User -->|"Signed Direct Upload (No Auth Header)"| Cloudinary["Cloudinary CDN"]
+    Render -->|"ORM via DATABASE_URL"| Postgres[("PostgreSQL (Prod)/SQLite (Dev)")]
+    Render -->|"OAuth/STK Push/STK Query"| Daraja["Safaricom Daraja 3.0 (Sandbox)"]
+    Daraja -->|"Async POST /api/payments/callback/&lt;token&gt;/"| Render
+    Render -->|"Email Notification (SMTP/Console)"| Seller["Seller Inbox"]
 ```
 
-### Tech Stack
-- **Backend:** Python 3.13, Django 6.1, Django REST Framework, `djangorestframework-simplejwt`, `django-filter`, `drf-spectacular` (OpenAPI/Swagger), `django-cors-headers`, `dj-database-url`, `psycopg[binary]`, `whitenoise`, `gunicorn`, `requests`, `python-dotenv`.
-- **Database:** SQLite in local development (`DATABASE_URL` empty); PostgreSQL in production via `DATABASE_URL` (no Postgres-only SQL features; search uses portable `icontains`).
-- **Media:** Direct browser-to-Cloudinary uploads authorized by a server-side SHA-1 signature (`POST /api/uploads/cloudinary-signature/`).
-- **Frontend:** React 19, Vite 8, React Router 7, Axios, custom CSS design tokens (`frontend/src/styles/tokens.css`, zero external UI kit).
+### Django Modular Dependency Graph
+Backend apps enforce strict **one-way dependencies** so payment or inquiry logic never leaks back into identity or catalog models:
 
-### Backend App Structure & Dependency Direction
-Dependencies are strictly one-way to prevent circular imports and isolate payment/auth logic:
-
-```text
-payments ──▶ catalog ──▶ accounts
-interests ──▶ catalog ──▶ accounts
+```mermaid
+flowchart TD
+    payments["payments (DarajaToken, FeaturedPayment)"] --> catalog["catalog (Category, Listing, ListingImage, ListingReport)"]
+    interests["interests (Interest)"] --> catalog
+    catalog --> accounts["accounts (Custom User, Institution)"]
 ```
 
-| App | Responsibility | Key Models |
-|---|---|---|
-| `accounts` | Custom email-login `User` (auto seller `slug`, Kenyan phone normalization `254XXXXXXXXX`, `.ac.ke` check) & Kenyan institutions | `User`, `Institution` |
-| `catalog` | Listings, categories, Cloudinary image URLs, moderation reports, active-featured query annotation, `seed_demo` | `Category`, `Listing`, `ListingImage`, `ListingReport` |
-| `interests` | Authenticated buyer interest creation, seller email notification, server-side `wa.me` link builder, seller inbox | `Interest` |
-| `payments` | Shared `DarajaToken` cache, M-Pesa Express STK Push, idempotent callback handler, STK Query reconciliation | `DarajaToken`, `FeaturedPayment` |
+- **`accounts`**: Custom `User` model (`email` login, `username = None`, normalized Kenyan phone `254XXXXXXXXX`, `institution` FK, `is_email_verified`, auto-generated seller `slug`), `Institution`, JWT auth, and public seller summary.
+- **`catalog`**: `Category`, `Listing` (indexed on `status`, `featured_until`, `institution`, `lifecycle_stage`, `price_kes`, `available_until`), `ListingImage`, `ListingReport`, Cloudinary SHA-1 signature endpoint, and `seed_demo` management command.
+- **`interests`**: `Interest` (unique per `(listing, buyer)`), seller/active-listing validation, email trigger, and server-side prefilled `https://wa.me/...` link generation.
+- **`payments`**: `DarajaToken` (shared OAuth cache), `FeaturedPayment`, STK Push client, idempotent callback handler, and `reconcile_payments` / `daraja_smoke` management commands.
 
-### Key Engineering Decisions & Safeguards
-- **Shared Daraja OAuth Token Store:** Safaricom invalidates prior OAuth tokens whenever a new token is requested. `DarajaToken` caches the active token in the database across workers, and `_post_daraja` refreshes once and retries on `404.001.03`.
-- **Idempotent Callbacks & Trust-the-Record Verification:** `DarajaCallbackView` validates a constant-time `DARAJA_CALLBACK_TOKEN` path segment, matches `CheckoutRequestID` inside `transaction.atomic()` with `select_for_update()`, ignores duplicate callbacks on final-state payments (`200 {"ResultCode": 0, "ResultDesc": "Accepted"}`), and validates `Decimal(str(paid_amount)) >= Decimal(locked.amount_kes)` before extending `listing.featured_until`.
-- **60-Second Same-Phone Lock Guard & Rate Throttling:** Prevents Daraja's `Unable to lock subscriber` error by blocking duplicate `pending` prompts for the same phone within 60 seconds, backed by DRF `ScopedRateThrottle` (`15/hour`) and a 60s UI cooldown.
-- **Conservative STK Query Reconciliation:** `GET /api/payments/<id>/` (after 20s or `?reconcile=1`) and `python manage.py reconcile_payments` query Daraja for delayed callbacks, branching on `(errorCode, errorMessage)` and expiring stale prompts without falsely failing in-flight transactions.
-- **Frontend Auth & Cold-Start Resilience:** Access tokens stay in memory; refresh tokens sit in `localStorage`. One shared refresh promise prevents concurrent 401 refresh races, `isLoading` blocks premature redirects during hydration, and network/timeout errors (60s timeout + `"server is waking up"` banner) preserve the session with a retry prompt instead of logging the user out.
+### M-Pesa STK Push & Reconciliation Flow
 
-### API Endpoints
+```mermaid
+sequenceDiagram
+    actor Seller
+    participant FE as React (MyListingsPage)
+    participant API as Django (payments)
+    participant DB as PostgreSQL
+    participant MPesa as Daraja Sandbox
 
-| Method & Path | Auth | Purpose |
-|---|---|---|
-| `GET /api/health/` | Public | Service health check (`{"status": "ok"}`) |
-| `GET /api/docs/` | Public | Swagger UI OpenAPI documentation |
-| `POST /api/auth/register/` | Public | Register user, normalize Kenyan phone, check `.ac.ke` domain |
-| `POST /api/auth/login/` | Public | Obtain JWT access & refresh pair |
-| `POST /api/auth/refresh/` | Public | Refresh JWT access token |
-| `GET/PATCH /api/auth/me/` | Authenticated | Read or update current user profile & phone |
-| `GET /api/institutions/` | Public | List Kenyan universities, colleges, TVETs & polytechnics |
-| `GET /api/categories/` | Public | List marketplace categories |
-| `GET /api/sellers/<slug>/` | Public | Public seller profile & active listings (no email/phone) |
-| `GET/POST /api/listings/` | Public read / Auth write | Search, filter, paginate listings; create listing |
-| `GET/PATCH/DELETE /api/listings/<slug>/` | Public read / Owner write | Retrieve, update, or delete listing |
-| `GET /api/listings/mine/` | Authenticated | Seller's own listings across all statuses |
-| `POST /api/listings/<slug>/mark-sold/` | Owner | Mark active listing as sold |
-| `POST /api/listings/<slug>/report/` | Authenticated | Submit moderation report |
-| `POST /api/uploads/cloudinary-signature/` | Authenticated | Generate signed Cloudinary upload parameters |
-| `POST /api/interests/` | Authenticated | Record buyer interest, email seller, return `wa.me` link |
-| `GET /api/interests/inbox/` | Authenticated | Seller's received buyer interests |
-| `GET /api/payments/config/` | Public | Current `featured_price_kes` and `featured_days` |
-| `POST /api/payments/feature/` | Authenticated (Owner) | Initiate M-Pesa Express STK Push (`15/hour` throttle) |
-| `GET /api/payments/<id>/` | Authenticated (Owner) | Poll payment status & trigger STK Query reconciliation |
-| `POST /api/payments/callback/<token>/` | Callback token | Idempotent Daraja STK Push callback receiver |
+    Seller->>FE: Click "Feature with M-Pesa" & submit phone
+    FE->>API: POST /api/payments/feature/
+    API->>DB: Check ownership, active status & 60s phone cooldown
+    API->>DB: Read shared DarajaToken (refresh only if expired)
+    API->>MPesa: POST /mpesa/stkpush/v1/processrequest (Amount=int, Nairobi TZ)
+    MPesa-->>API: 200 {CheckoutRequestID, ResponseCode: "0"}
+    API->>DB: Create FeaturedPayment (status="pending")
+    API-->>FE: 201 FeaturedPayment (start 60s UI button cooldown)
+
+    par Async Callback (Primary)
+        MPesa->>API: POST /api/payments/callback/<token>/
+        API->>API: Constant-time token check & payload validation
+        API->>DB: Lock row; ignore if final; verify Decimal amount
+        alt ResultCode == 0 and amount >= expected
+            API->>DB: Mark "paid" & extend listing.featured_until (+7 days)
+        else ResultCode == 1032
+            API->>DB: Mark "cancelled"
+        else Other non-zero ResultCode
+            API->>DB: Mark "failed"
+        end
+        API-->>MPesa: 200 {"ResultCode": 0, "ResultDesc": "Accepted"}
+    and Polling / Fallback Query
+        FE->>API: GET /api/payments/<id>/ (or ?reconcile=1)
+        opt Pending >= 20s or manual check
+            API->>MPesa: POST /mpesa/stkpushquery/v1/query
+            API->>DB: Apply definitive ResultCode conservatively
+        end
+        API-->>FE: Updated status (reloads My Listings on "paid")
+    end
+```
+
+---
+
+### Key Engineering Decisions & Trade-Offs
+
+1. **Shared DB-Backed Daraja OAuth Cache (`DarajaToken`) + Single Retry on `404.001.03`:**
+   - Safaricom's Daraja docs specify that requesting a new OAuth token **invalidates any previously issued token**. Storing the token per worker process in memory would cause workers to invalidate each other's tokens. `DarajaToken` keeps one token per environment in the database with a 60-second expiry buffer, and `_post_daraja` retries **once** with `force_refresh=True` if Daraja returns `404.001.03`.
+2. **Idempotent Callbacks & Conservative STK Query Reconciliation:**
+   - Callbacks validate a path secret (`DARAJA_CALLBACK_TOKEN`) using `secrets.compare_digest`, look up `FeaturedPayment` by unique `checkout_request_id` under `select_for_update()`, verify `Decimal(str(paid_amount)) >= Decimal(amount_kes)`, and ignore duplicate callbacks on already-finalized payments—always acknowledging with `200 {"ResultCode": 0, "ResultDesc": "Accepted"}`.
+   - When polling or running `reconcile_payments`, non-definitive/in-progress Daraja responses leave the payment `pending` rather than falsely failing it, and stale prompts expire after a configurable window (`--expire-minutes 20`).
+3. **Resilient Frontend Auth & Cold-Start Handling ([client.js](file:///c:/Users/USER/Desktop/ComradeSokoSystem/frontend/src/api/client.js), [AuthContext.jsx](file:///c:/Users/USER/Desktop/ComradeSokoSystem/frontend/src/context/AuthContext.jsx)):**
+   - Access tokens live only in memory; refresh tokens live in `localStorage` (with no `dangerouslySetInnerHTML` anywhere in the codebase).
+   - A single shared `refreshPromise` prevents concurrent 401 responses from triggering parallel `/auth/refresh/` calls.
+   - `isLoading` initializes synchronously from `Boolean(getStoredRefreshToken())` so `ProtectedRoute` never prematurely redirects to `/login` before hydration finishes.
+   - Requests use a **60-second timeout** (triggering a non-intrusive `"The server is waking up"` banner after 3 seconds on Render's free tier) with **no automatic retry on `POST` requests** to prevent duplicate listings/interests/payments.
+   - Network or offline failures during hydration preserve the stored refresh token and display a retry prompt instead of logging the user out.
+4. **Query-Count Discipline & Active Featured Ordering:**
+   - `ListingViewSet.get_queryset()` uses `select_related('seller', 'institution', 'category')`, `prefetch_related('images')`, and a portable `Case`/`When` annotation (`is_currently_featured = featured_until > now`) ordered by `('-is_currently_featured', '-created_at')` so expired featured listings never stay pinned above newer listings.
+5. **Known MVP Trade-Offs (Documented Intentionally):**
+   - **Domain-only `.ac.ke` check:** `RegisterSerializer` checks the email suffix without an SMTP confirmation loop; UI labels this **"Student email"** rather than "Verified".
+   - **Client-side logout:** `SIMPLE_JWT` runs with `ROTATE_REFRESH_TOKENS = False` (no token blacklist table in MVP).
+   - **Substring search (`icontains`):** Chosen over Postgres-only full-text/trigram search for SQLite/Postgres parity.
+
+---
+
+### API Endpoints Reference
+
+Full interactive OpenAPI schema is served at `/api/docs/` and `/api/schema/`.
+
+| Group | Method & Path | Auth | Notes |
+|---|---|---|---|
+| **Health** | `GET /api/health/` | Public | Returns `{"status": "ok"}` for Render health checks. |
+| **Auth & Sellers** | `POST /api/auth/register/` | Public | Creates user, normalizes Kenyan phone, checks `.ac.ke`, returns JWT pair. |
+| | `POST /api/auth/login/` | Public | Returns JWT access + refresh tokens. |
+| | `POST /api/auth/refresh/` | Public | Exchanges refresh token for a new access token. |
+| | `GET / PATCH /api/auth/me/` | Bearer | Read/update profile (`phone` normalized to `254XXXXXXXXX`). |
+| | `GET /api/institutions/` | Public | Paginated list of Kenyan universities, colleges, TVETs, polytechnics. |
+| | `GET /api/sellers/<slug>/` | Public | Public seller metadata + active listings (never exposes email/phone). |
+| **Catalog** | `GET /api/categories/` | Public | Marketplace categories. |
+| | `GET / POST /api/listings/` | Public / Bearer | Filterable (`institution`, `category`, `kind`, `listing_type`, `lifecycle_stage`, `min_price`, `max_price`, `available_before`), searchable, paginated. |
+| | `GET / PATCH / DELETE /api/listings/<slug>/` | Public / Owner | Owner-only mutation permissions. |
+| | `GET /api/listings/mine/` | Bearer | Seller's own active, sold, and removed listings. |
+| | `POST /api/listings/<slug>/mark-sold/` | Owner | Marks listing `sold`. |
+| | `POST /api/listings/<slug>/report/` | Bearer | Submits moderation `ListingReport` visible in Django Admin. |
+| | `POST /api/uploads/cloudinary-signature/` | Bearer | Throttled (`30/hour`); returns signed params for direct Cloudinary upload (`503` if unconfigured). |
+| **Interests** | `POST /api/interests/` | Bearer | Throttled (`20/hour`); blocks self-interest & inactive listings; emails seller + returns `wa.me` URL. |
+| | `GET /api/interests/inbox/` | Bearer | Seller-only inbox of incoming buyer inquiries. |
+| **Payments** | `GET /api/payments/config/` | Public | Returns configured `featured_price_kes` and `featured_days`. |
+| | `POST /api/payments/feature/` | Bearer | Throttled (`15/hour`) + 60s phone cooldown; initiates Daraja STK Push. |
+| | `GET /api/payments/<id>/` | Owner | Returns payment status; triggers STK Query reconciliation when `?reconcile=1` or pending >= 20s. |
+| | `POST /api/payments/callback/<token>/` | Daraja | Validated against `DARAJA_CALLBACK_TOKEN`; idempotently processes STK callback. |
 
 ---
 
 ### Local Development Setup
 
-#### 1. Backend (`backend/`)
+#### Prerequisites
+- Python 3.12+ (tested with Python 3.13.7)
+- Node.js 20+ and `npm`
+
+#### 1. Backend Setup (`backend/`)
+
 ```powershell
 cd backend
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env   # Fill in SECRET_KEY and optional Cloudinary/Daraja keys
+Copy-Item .env.example .env
+```
+
+Generate a local `SECRET_KEY` and set it in `backend/.env` (never commit `.env`) through this PowerShell command:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Minimum local `backend/.env` values:
+- `SECRET_KEY` (generated above)
+- `DEBUG=True`
+- `ALLOWED_HOSTS=127.0.0.1,localhost`
+- `CORS_ALLOWED_ORIGINS=http://localhost:5173`
+- Optional services (the app still boots without them and returns `503` on the specific upload/payment endpoint if missing):
+  - `CLOUDINARY_URL` - required only for live image uploads
+  - `DARAJA_ENV=sandbox`, `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET`, `DARAJA_SHORTCODE=174379`, `DARAJA_PASSKEY`, `DARAJA_CALLBACK_URL`, `DARAJA_CALLBACK_TOKEN` — required only for live STK Push tests
+
+Run migrations, seed sample campus data, and start the API server:
+
+```powershell
 python manage.py migrate
-python manage.py seed_demo    # Seeds 7 institutions, 8 categories, 6 demo users, 45 listings
+python manage.py seed_demo
 python manage.py runserver 8000
 ```
 
-#### 2. Frontend (`frontend/`)
+> **Note:** `seed_demo` seeds 7 Kenyan institutions, 8 categories, 6 demo users, and 45 realistic listings. Reset demo user passwords in Django Admin (`/admin/`) before exposing any seeded database publicly.
+
+#### 2. Frontend Setup (`frontend/`)
+
 ```powershell
 cd frontend
 npm install
-Copy-Item .env.example .env   # VITE_API_URL=http://127.0.0.1:8000/api
-npm run dev
+Copy-Item .env.example .env
+# In frontend/.env: VITE_API_URL=http://127.0.0.1:8000/api
+npm run dev -- --port 5173
 ```
 
-#### 3. Verification & Management Commands
+Open `http://localhost:5173`.
+
+#### Useful Management Commands (`backend/`)
+- `python manage.py seed_demo` — Idempotently seeds institutions, categories, demo accounts, and 45 listings (and backfills `sample.jpg` demo images if updated).
+- `python manage.py reconcile_payments` — Queries pending M-Pesa payments older than `--min-age-minutes 2` via STK Query and expires stale ones past `--expire-minutes 20`.
+- `python manage.py daraja_smoke --phone 254708374149 --amount 1` — Live sandbox smoke check for OAuth + STK Push (pass `--query <CheckoutRequestID>` to test STK Query).
+
+---
+
+### Automated Verification
+
 ```powershell
-# Backend checks & automated test suite (44 tests with mocked HTTP)
+# Backend (44 unit & integration tests with mocked Cloudinary/Daraja HTTP calls)
 cd backend
 .\venv\Scripts\python.exe manage.py check
 .\venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 .\venv\Scripts\python.exe manage.py test
 
-# Reconcile stale pending payments (expires prompts older than 20 minutes by default)
-.\venv\Scripts\python.exe manage.py reconcile_payments
-
-# Live Daraja sandbox smoke test (requires DARAJA_* credentials in backend/.env)
-.\venv\Scripts\python.exe manage.py daraja_smoke --phone 254708374149 --amount 1
-
-# Frontend lint & production bundle
+# Frontend (ESLint + Vite production bundle)
 cd frontend
 npm run lint
 npm run build
@@ -152,20 +248,23 @@ npm run build
 
 ---
 
-### Environment Variables (Names Only)
+### Deployment Guide (Render + Vercel)
 
-**Backend (`backend/.env`):**
-- **Django:** `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`
-- **Database:** `DATABASE_URL` *(empty = SQLite; set to PostgreSQL URL in production)*
-- **Cloudinary:** `CLOUDINARY_URL`
-- **Email:** `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL`
-- **Daraja (Sandbox):** `DARAJA_ENV`, `DARAJA_CONSUMER_KEY`, `DARAJA_CONSUMER_SECRET`, `DARAJA_SHORTCODE`, `DARAJA_PASSKEY`, `DARAJA_CALLBACK_URL`, `DARAJA_CALLBACK_TOKEN`, `FEATURED_PRICE_KES`, `FEATURED_DAYS`
-
-**Frontend (`frontend/.env`):**
-- `VITE_API_URL` *(e.g. `http://127.0.0.1:8000/api` locally or `https://comradesoko-api.onrender.com/api` in production)*
+1. **Backend on Render:**
+   - Root Directory: `backend`
+   - Build Command: `./build.sh` (installs requirements, runs `collectstatic`, `migrate`, and `seed_demo`)
+   - Start Command: `gunicorn csoko.wsgi:application`
+   - Set environment variables: `SECRET_KEY` (unique prod value), `DEBUG=False`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS=https://comradesoko.vercel.app`, `DATABASE_URL` (Render PostgreSQL), `CLOUDINARY_URL`, `DARAJA_*` (with a dedicated production `DARAJA_CALLBACK_TOKEN` and `DARAJA_CALLBACK_URL=https://comradesoko-api.onrender.com/api/payments/callback`).
+2. **Frontend on Vercel:**
+   - Root Directory: `frontend` (includes [vercel.json](file:///c:/Users/USER/Desktop/ComradeSokoSystem/frontend/vercel.json) for SPA client-side routing rewrites)
+   - Build Command: `npm run build`, Output Directory: `dist`
+   - Environment Variable: `VITE_API_URL=https://comradesoko-api.onrender.com/api`
 
 ---
 
-### Deployment Notes
-- **Frontend (Vercel):** Configured with [frontend/vercel.json](file:///c:/Users/USER/Desktop/ComradeSokoSystem/frontend/vercel.json) SPA rewrites (`/(.*) -> /index.html`).
-- **Backend (Render):** [backend/build.sh](file:///c:/Users/USER/Desktop/ComradeSokoSystem/backend/build.sh) installs dependencies, runs `collectstatic --no-input`, applies `migrate`, and runs idempotent `seed_demo` automatically on deploy (no paid Render Shell required).
+### Portfolio Demo Script (3 Minutes)
+1. **Campus Lifecycle Entry (`/`)**: Show the Home instant search, category chips, lifecycle carousel, and **Fresher Starter** vs **Leavers' Clearance** (`available_until` move-out deadlines).
+2. **Student Account & Privacy (`Register` / `/browse`)**: Point out the `.ac.ke` **Student email** badge and show that public `/api/listings/` and `/s/<slug>` responses contain **no** seller email or phone number.
+3. **Create Listing & Direct Cloudinary Upload (`/listings/new`)**: Upload an image directly to Cloudinary (no auth header leaked) and publish a listing.
+4. **Buyer Interest Flow (`/listings/:slug`)**: Click **"I'm interested"** → show the seller notification email/inbox (`/inbox`) and the prefilled `wa.me` WhatsApp link.
+5. **M-Pesa Express Featured Payment (`/my-listings`)**: Click **"Feature with M-Pesa"**, enter Safaricom's sandbox test number **`254708374149`**, explain *"Safaricom's sandbox simulates prompts rather than ringing real phones, so I use the test number and show the live callback"*, and open Django Admin **Featured payments** to show the `CheckoutRequestID` and `Raw callback` payload arriving from Safaricom.
