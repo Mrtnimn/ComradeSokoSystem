@@ -120,7 +120,7 @@ export default function RegisterPage() {
 
           <div className="field-group">
             <label htmlFor="reg-email" className="field-label">
-              Email address
+              Email address *
             </label>
             <input
               id="reg-email"
@@ -144,7 +144,7 @@ export default function RegisterPage() {
 
           <div className="field-group">
             <label htmlFor="reg-password" className="field-label">
-              Password
+              Password *
             </label>
             <div className="password-wrapper">
               <input
@@ -167,6 +167,9 @@ export default function RegisterPage() {
                 {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
+            <p className="field-hint">
+              Use at least 8 characters, mixing letters and numbers (avoid common passwords).
+            </p>
             {errors.fields.password && (
               <ul className="field-error-list" role="alert">
                 {errors.fields.password.map((msg) => (
@@ -179,7 +182,7 @@ export default function RegisterPage() {
           <div className="form-row-two">
             <div className="field-group">
               <label htmlFor="reg-first-name" className="field-label">
-                First name
+                First name (optional)
               </label>
               <input
                 id="reg-first-name"
@@ -202,7 +205,7 @@ export default function RegisterPage() {
 
             <div className="field-group">
               <label htmlFor="reg-last-name" className="field-label">
-                Last name
+                Last name (optional)
               </label>
               <input
                 id="reg-last-name"
@@ -254,7 +257,7 @@ export default function RegisterPage() {
 
           <div className="field-group">
             <label htmlFor="reg-institution" className="field-label">
-              Institution (University, College, TVET, or Polytechnic)
+              Institution (optional — University, College, TVET, or Polytechnic)
             </label>
             <select
               id="reg-institution"

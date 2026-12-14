@@ -157,6 +157,7 @@
 .site-main {
   flex: 1;
   outline: none;
+  scroll-margin-top: 4.75rem;
 }
 
 .site-footer {
