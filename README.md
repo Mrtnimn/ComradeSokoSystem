@@ -1,6 +1,6 @@
 # ComradeSoko
 
-**A Kenyan campus marketplace built around the student semester lifecycle: moving in, swapping mid-stay, and clearing out before graduation.**
+**A Kenyan student marketplace for universities, colleges, TVETs, and polytechnics — built around the student semester lifecycle: moving in, swapping mid-stay, and clearing out before graduation.**
 
 - **Live Web App:** [comradesoko.vercel.app](https://comradesoko.vercel.app)
 - **Live API & Docs:** [comradesoko-api.onrender.com/api/docs/](https://comradesoko-api.onrender.com/api/docs/)
@@ -15,24 +15,24 @@ Every semester across Kenyan universities, colleges, TVETs, and polytechnics, th
 1. **Incoming freshers** spend days and extra money hunting down mattresses, kettles, study lamps, calculators, and first-year textbooks from scattered WhatsApp groups.
 2. **Graduating or shifting students** struggle to sell bulky hostel furniture and appliances before move-out day, often leaving items behind or selling at steep losses.
 
-General classifieds and noisy WhatsApp groups bury campus items under unrelated listings from across the country. **ComradeSoko** solves this by organizing listings by **institution** and **student lifecycle stage**:
+General classifieds and noisy WhatsApp groups bury student items under unrelated listings from across the country. **ComradeSoko** solves this by organizing listings by **institution** (universities, colleges, TVETs, and polytechnics) and **student lifecycle stage**:
 
 | Stage | Who It Helps | What Makes It Different |
 |---|---|---|
-| **Fresher Starter** | Incoming first-years | Curated day-one hostel essentials (mattresses, induction cookers, calculators, lab coats, textbooks) near your campus gate. |
+| **Fresher Starter** | Incoming first-years | Curated day-one hostel essentials (mattresses, induction cookers, calculators, lab coats, textbooks) near your institution. |
 | **Mid-Stay Swaps** | Continuing students | Buy, sell, or swap laptops, routers, bicycles, and academic services within your institution. |
 | **Leavers' Clearance** | Finalists & moving students | Includes a **move-out deadline (`available_until`)** sorted by urgency so incoming buyers pick up items before departure. |
 
 ### How It Works for Students (3 Simple Steps)
 1. **Find what you need:** Search by keyword, institution, category, listing type (*For Sale*, *Swap*, *Wanted*), or price.
 2. **Tap "I'm interested":** Authenticated buyers send a short message; ComradeSoko emails the seller and generates a prefilled WhatsApp (`wa.me`) link so negotiations continue where students already chat.
-3. **Meet on campus & pay in person:** Students inspect the item in daylight at a campus pickup point and settle directly. Sellers can optionally promote a listing to the top of search results using **M-Pesa Express (STK Push)** in this sandbox demo.
+3. **Meet in person & pay directly:** Students inspect the item in daylight at a safe spot near their institution and settle directly. Sellers can optionally promote a listing to the top of search results using **M-Pesa Express (STK Push)** in this sandbox demo.
 
 ### Scope, Trust & Honest Boundaries
 - **Privacy by default:** Seller phone numbers and email addresses are **never** exposed in public listing or seller API responses. Contact details are only shared through the authenticated *"I'm interested"* workflow.
 - **`.ac.ke` student email badge:** Accounts registered with a `.ac.ke` email receive a **Student email** badge. We deliberately chose domain validation over uploading national/student ID photos to protect student privacy under Kenya's Data Protection Act, 2019 (see tradeoffs below).
 - **M-Pesa Sandbox Only:** Listing promotion payments (`KES 20` for `7 days`) run on **Safaricom Daraja Sandbox**. Taking real money in production requires a registered business PayBill/Till and Safaricom Go-Live approval.
-- **No escrow or delivery:** ComradeSoko does not hold buyer funds between students; buyers and sellers meet in person on campus.
+- **No escrow or delivery:** ComradeSoko does not hold buyer funds between students; buyers and sellers meet in person at their institution.
 
 ---
 
@@ -263,7 +263,7 @@ npm run build
 ---
 
 ### Portfolio Demo Script (3 Minutes)
-1. **Campus Lifecycle Entry (`/`)**: Show the Home instant search, category chips, lifecycle carousel, and **Fresher Starter** vs **Leavers' Clearance** (`available_until` move-out deadlines).
+1. **Student Lifecycle Entry (`/`)**: Show the Home instant search, category chips, lifecycle carousel, and **Fresher Starter** vs **Leavers' Clearance** (`available_until` move-out deadlines).
 2. **Student Account & Privacy (`Register` / `/browse`)**: Point out the `.ac.ke` **Student email** badge and show that public `/api/listings/` and `/s/<slug>` responses contain **no** seller email or phone number.
 3. **Create Listing & Direct Cloudinary Upload (`/listings/new`)**: Upload an image directly to Cloudinary (no auth header leaked) and publish a listing.
 4. **Buyer Interest Flow (`/listings/:slug`)**: Click **"I'm interested"** → show the seller notification email/inbox (`/inbox`) and the prefilled `wa.me` WhatsApp link.
