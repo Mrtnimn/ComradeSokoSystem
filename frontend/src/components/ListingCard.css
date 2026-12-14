@@ -6,6 +6,12 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.listing-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .listing-card-media {
@@ -89,8 +95,8 @@
 }
 
 .listing-type-tag {
-  font-weight: 600;
-  color: var(--color-brand-primary);
+  font-weight: 700;
+  color: var(--color-orange-text);
 }
 
 .listing-deadline {
@@ -153,4 +159,14 @@
 
 .listing-seller-link:hover {
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listing-card {
+    transition: none;
+  }
+
+  .listing-card:hover {
+    transform: none;
+  }
 }

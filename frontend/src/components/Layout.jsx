@@ -127,8 +127,8 @@ export default function Layout() {
               {isAuthenticated && (
                 <>
                   <li>
-                    <NavLink to="/listings/new" className="nav-link" onClick={closeDrawer}>
-                      Post Listing
+                    <NavLink to="/listings/new" className="nav-link nav-link--cta" onClick={closeDrawer}>
+                      + Post Listing
                     </NavLink>
                   </li>
                   <li>
@@ -185,11 +185,55 @@ export default function Layout() {
       </main>
 
       <footer className="site-footer">
-        <div className="container footer-inner">
-          <p style={{ margin: 0 }}>
-            <strong>ComradeSoko</strong> - A convenient marketplace for students.
-          </p>
-          <p style={{ margin: 0 }}>Swap, Sell or Buy what you need with fellow comrades.</p>
+        <div className="container footer-grid">
+          <div className="footer-brand">
+            <Link to="/" className="brand-link">
+              ComradeSoko
+            </Link>
+            <p className="footer-tagline">
+              Built for Kenyan campus life: fresher essentials, mid-stay swaps, and leavers&apos;
+              clearance.
+            </p>
+            <p className="footer-note">
+              Meet on campus in daylight. Featured listings run on M-Pesa Daraja Sandbox.
+            </p>
+          </div>
+
+          <div className="footer-col">
+            <h2 className="footer-heading">Marketplace</h2>
+            <ul className="footer-links">
+              <li><Link to="/browse">Browse all listings</Link></li>
+              <li><Link to="/fresher-starter">Fresher Starter</Link></li>
+              <li><Link to="/leavers-clearance">Leavers&apos; Clearance</Link></li>
+              <li><Link to="/listings/new">Post a listing</Link></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <h2 className="footer-heading">Account</h2>
+            <ul className="footer-links">
+              {isAuthenticated ? (
+                <>
+                  <li><Link to="/my-listings">My Listings</Link></li>
+                  <li><Link to="/inbox">Interests Inbox</Link></li>
+                </>
+              ) : (
+                <>
+                  <li><Link to="/login">Log in</Link></li>
+                  <li><Link to="/register">Create account</Link></li>
+                </>
+              )}
+              <li>
+                <button
+                  type="button"
+                  className="footer-top-btn"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                >
+                  Back to top
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
       </footer>
     </div>

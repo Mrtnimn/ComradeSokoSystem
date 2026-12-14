@@ -1,0 +1,121 @@
+.hero-carousel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  color: var(--color-brand-on-primary);
+  background-color: var(--color-navy);
+  box-shadow: var(--shadow-md);
+  min-height: 16rem;
+}
+
+.hero-carousel--amber {
+  background-color: var(--color-navy-soft);
+}
+
+.hero-carousel--slate {
+  background-color: #172554;
+}
+
+.hero-carousel-slide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  animation: slideFade 220ms ease-out;
+}
+
+@keyframes slideFade {
+  from {
+    opacity: 0.4;
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.hero-carousel-badge {
+  display: inline-flex;
+  padding: 0.2rem var(--space-3);
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-brand-on-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero-carousel-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.25;
+}
+
+.hero-carousel-copy {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hero-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.hero-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hero-carousel-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: width 150ms ease, background-color 150ms ease;
+}
+
+.hero-carousel-dot.is-active {
+  width: 1.5rem;
+  background-color: var(--color-accent-fill);
+}
+
+.hero-carousel-arrows {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.hero-carousel-arrow {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-brand-on-primary);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.hero-carousel-arrow:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-carousel-slide {
+    animation: none;
+  }
+}

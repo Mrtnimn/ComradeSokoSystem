@@ -92,7 +92,16 @@ a {
   line-height: 1.25;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.btn-sm {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:disabled {
@@ -107,11 +116,17 @@ a {
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--color-brand-primary-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-accent {
   background-color: var(--color-accent-fill);
   color: var(--color-accent-text);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary {
@@ -122,6 +137,16 @@ a {
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--color-bg-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .badge-student-email {

@@ -45,28 +45,55 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   background-color: var(--color-bg-surface);
   color: var(--color-text-primary);
   font-family: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.nav-toggle:hover {
+  background-color: var(--color-bg-subtle);
 }
 
 .nav-drawer {
   display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 45;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
   background-color: var(--color-bg-surface);
   border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 1px solid var(--color-border-subtle);
+  box-shadow: var(--shadow-md);
+  max-height: calc(100dvh - 3.75rem);
+  overflow-y: auto;
 }
 
 .nav-drawer.is-open {
   display: flex;
+  animation: drawerFadeIn 150ms ease-out;
+}
+
+@keyframes drawerFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .nav-links {
@@ -81,11 +108,12 @@
 .nav-link {
   display: block;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   color: var(--color-text-primary);
   text-decoration: none;
   font-weight: 500;
   font-size: var(--text-sm);
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .nav-link:hover {
@@ -98,12 +126,23 @@
   font-weight: 600;
 }
 
+.nav-link--cta {
+  background-color: var(--color-accent-fill);
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.nav-link--cta:hover {
+  filter: brightness(0.95);
+  background-color: var(--color-accent-fill);
+}
+
 .nav-auth {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  padding-top: var(--space-2);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-border-subtle);
 }
 
@@ -122,33 +161,84 @@
 
 .site-footer {
   margin-top: var(--space-12);
-  padding-block: var(--space-6);
+  padding-block: var(--space-8);
   border-top: 1px solid var(--color-border-subtle);
   background-color: var(--color-bg-surface);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.footer-inner {
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+.footer-tagline {
+  margin: var(--space-2) 0 var(--space-1);
+  max-width: 24rem;
+}
+
+.footer-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.footer-heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.footer-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
 
+.footer-links a {
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+}
+
+.footer-top-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer-top-btn:hover {
+  text-decoration: underline;
+}
+
 @media (min-width: 768px) {
-  .footer-inner {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+  .footer-grid {
+    grid-template-columns: 2fr 1fr 1fr;
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
   .nav-toggle {
     display: none;
   }
 
-  .nav-drawer {
+  .nav-drawer,
+  .nav-drawer.is-open {
+    position: static;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -156,6 +246,11 @@
     flex: 1;
     padding: 0;
     border-top: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    max-height: none;
+    overflow-y: visible;
+    animation: none;
   }
 
   .nav-links {
@@ -167,5 +262,11 @@
   .nav-auth {
     padding-top: 0;
     border-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer.is-open {
+    animation: none;
   }
 }

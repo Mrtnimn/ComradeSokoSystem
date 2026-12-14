@@ -1,26 +1,34 @@
 :root {
-  /* Surfaces */
-  --color-bg-page: #faf9f6;
+  /* Surfaces (Amazon/Jumia-inspired crisp light canvas + pure white cards) */
+  --color-bg-page: #f8fafc;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f3f4f6;
+  --color-bg-subtle: #f1f5f9;
 
   /* Text */
-  --color-text-primary: #1f2937;
-  --color-text-muted: #4b5563;
+  --color-text-primary: #0f172a;
+  --color-text-muted: #475569;
 
-  /* Brand & Accent */
-  --color-brand-primary: #1b4332;
-  --color-brand-primary-hover: #143326;
+  /* Brand & Accent (Deep Slate-Navy primary + Vibrant Jumia Orange + Warm Gold) */
+  --color-navy: #0f172a;
+  --color-navy-soft: #1e293b;
+  --color-brand-primary: #0f172a;
+  --color-brand-primary-hover: #1e293b;
   --color-brand-on-primary: #ffffff;
 
-  /* Amber is strictly an accent fill with charcoal text, never text on light surfaces */
+  /* Vibrant marketplace orange for highlights & accents */
+  --color-orange: #f97316;
+  --color-orange-soft: #fff7ed;
+  --color-orange-text: #9a3412;
+
+  /* Warm Gold accent fill with deep slate text (>= 4.5:1 contrast) */
   --color-accent-fill: #f59e0b;
-  --color-accent-text: #1f2937;
+  --color-accent-hover: #d97706;
+  --color-accent-text: #0f172a;
 
   /* Borders & Focus */
-  --color-border: #d1d5db;
-  --color-border-subtle: #e5e7eb;
-  --color-focus-ring: #1d4ed8;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-focus-ring: #2563eb;
 
   /* Semantic Status (>= 4.5:1 contrast as text on white) */
   --color-danger: #b91c1c;
@@ -58,8 +66,8 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px 0 rgba(31, 41, 55, 0.06);
-  --shadow-md: 0 4px 12px -2px rgba(31, 41, 55, 0.08);
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.1);
 
   /* Layout */
   --container-max: 1200px;
