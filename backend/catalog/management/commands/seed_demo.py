@@ -42,6 +42,19 @@ DEMO_USERS = [
 
 DEMO_IMAGE_URL = 'https://res.cloudinary.com/demo/image/upload/v1312461204/sample.jpg'
 
+# Replace each category URL below with a real product photo uploaded to your
+# Cloudinary account (e.g. comradesoko/demo/<category>.jpg) and re-run `seed_demo`.
+CATEGORY_IMAGE_URLS = {
+    'Textbooks & Notes':'https://res.cloudinary.com/lzef0jxp/image/upload/v1797229361/40847ebe-13ef-4536-8197-f7d0f57def95.a313b1b1971b69238bb69871568580c5.jpg',
+    'Electronics & Laptops': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797229658/dell_252014S_252001.jpg',
+    'Hostel & Furniture': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797229849/1000w_q95.jpg',
+    'Kitchen & Appliances': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797230068/Top-Small-Kitchen-Appliances.jpg',
+    'Clothing & Shoes': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797230109/26Flip_Fashion_Holiday_24937_QD-HR-MOB_EN_1125x1500.jpg',
+    'Bicycles & Gear': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797230869/people-africa-5909030.jpg',
+    'Tutoring & Academic Help': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797230220/145314-b07429aa-39cb-4e69-9d0e-a9ce391df7f1.png',
+    'Laundry & Errands': 'https://res.cloudinary.com/lzef0jxp/image/upload/v1797230299/laundry-service-flyer-design-template-3a0ff63e6e25fdd17aba4c6bf1285feb_screen.jpg',
+}
+
 LISTING_TEMPLATES = [
     # Fresher Essentials (15)
     ('3x6 High-Density Hostel Mattress', 'Hostel & Furniture', 'goods', 'for_sale', 'fresher_essentials', 3200, 'good', 'Mamlaka Hostel Gate'),
@@ -167,13 +180,20 @@ class Command(BaseCommand):
                     'featured_until': featured_until,
                 },
             )
+            image_url = CATEGORY_IMAGE_URLS.get(cat_name, DEMO_IMAGE_URL)
             if created:
                 created_count += 1
                 ListingImage.objects.create(
                     listing=listing,
-                    image_url=DEMO_IMAGE_URL,
+                    image_url=image_url,
                     is_primary=True,
                 )
+            elif image_url != DEMO_IMAGE_URL:
+                # Backfill existing demo listings still using the generic placeholder.
+                ListingImage.objects.filter(
+                    listing=listing,
+                    image_url=DEMO_IMAGE_URL,
+                ).update(image_url=image_url)
 
         self.stdout.write(
             self.style.SUCCESS(
