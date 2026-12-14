@@ -153,7 +153,7 @@ export default function ListingFormPage() {
         <p className="listing-form-lead">
           {isEdit
             ? 'Update your item details, price, or photos.'
-            : 'Share goods or student services with comrades at your campus.'}
+            : 'Share goods or student services with comrades at your institution.'}
         </p>
 
         {formErrors.length > 0 ? (
@@ -258,7 +258,7 @@ export default function ListingFormPage() {
             </div>
 
             <div className="form-field">
-              <label htmlFor="listing-stage">Campus stage</label>
+              <label htmlFor="listing-stage">Student stage</label>
               <select
                 id="listing-stage"
                 value={form.lifecycle_stage}

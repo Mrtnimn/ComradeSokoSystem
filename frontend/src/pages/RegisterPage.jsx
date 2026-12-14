@@ -102,7 +102,7 @@ export default function RegisterPage() {
       <div className="auth-card">
         <h1 className="auth-title">Create your account</h1>
         <p className="auth-subtitle">
-          Join your campus marketplace. Accounts using a <code>.ac.ke</code> address get a{' '}
+          Join Kenya&apos;s student marketplace. Accounts using a <code>.ac.ke</code> address get a{' '}
           <span className="badge-student-email">Student email</span> badge.
         </p>
 
@@ -254,7 +254,7 @@ export default function RegisterPage() {
 
           <div className="field-group">
             <label htmlFor="reg-institution" className="field-label">
-              Campus / Institution
+              Institution (University, College, TVET, or Polytechnic)
             </label>
             <select
               id="reg-institution"

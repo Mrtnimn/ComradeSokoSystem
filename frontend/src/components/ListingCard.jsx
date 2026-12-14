@@ -14,7 +14,7 @@ export default function ListingCard({ listing }) {
     ? getCloudinaryUrl(primaryImage.image_url, { width: 600, height: 450 })
     : '';
   const sellerName =
-    `${listing.seller?.first_name || ''} ${listing.seller?.last_name || ''}`.trim() || 'Campus Seller';
+    `${listing.seller?.first_name || ''} ${listing.seller?.last_name || ''}`.trim() || 'Student Seller';
 
   return (
     <article className="listing-card">
@@ -28,7 +28,7 @@ export default function ListingCard({ listing }) {
           />
         ) : (
           <div className="listing-card-placeholder" aria-hidden="true">
-            <span>{listing.category_detail?.name || 'Campus Listing'}</span>
+            <span>{listing.category_detail?.name || 'Student Listing'}</span>
           </div>
         )}
         <div className="listing-card-badges">
@@ -61,7 +61,7 @@ export default function ListingCard({ listing }) {
         </p>
 
         <p className="listing-card-location">
-          {listing.institution_detail?.name || 'Campus'} · {listing.pickup_area}
+          {listing.institution_detail?.name || 'Institution'} · {listing.pickup_area}
         </p>
 
         <div className="listing-card-footer">

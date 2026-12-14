@@ -40,7 +40,7 @@ export default function FeaturedStrip() {
       <div className="featured-strip-header">
         <div>
           <h2 id="featured-strip-heading" className="section-heading">
-            Trending on campus
+            Trending among students
           </h2>
           <p className="featured-strip-sub">Featured and latest student listings</p>
         </div>
@@ -68,7 +68,7 @@ export default function FeaturedStrip() {
       </div>
 
       {loading ? (
-        <p className="featured-strip-loading">Loading campus picks...</p>
+        <p className="featured-strip-loading">Loading student picks...</p>
       ) : (
         <div ref={trackRef} className="featured-strip-track">
           {items.map((listing) => (

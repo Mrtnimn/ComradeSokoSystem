@@ -72,7 +72,7 @@ export default function ListingDetailPage() {
   const images = listing.images || [];
   const mainImage = images[activeImageIdx] || images[0];
   const sellerName =
-    `${listing.seller?.first_name || ''} ${listing.seller?.last_name || ''}`.trim() || 'Campus Seller';
+    `${listing.seller?.first_name || ''} ${listing.seller?.last_name || ''}`.trim() || 'Student Seller';
 
   return (
     <div className="container detail-page">

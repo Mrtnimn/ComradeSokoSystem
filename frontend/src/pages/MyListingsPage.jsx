@@ -52,7 +52,7 @@ export default function MyListingsPage() {
       <header className="catalog-header">
         <div>
           <h1 className="catalog-title">My Listings</h1>
-          <p className="catalog-subtitle">Manage your active, featured, and sold campus listings.</p>
+          <p className="catalog-subtitle">Manage your active, featured, and sold student listings.</p>
         </div>
         <Link to="/listings/new" className="btn btn-primary">
           Post a listing
@@ -79,7 +79,7 @@ export default function MyListingsPage() {
         <StateBanner
           variant="empty"
           title="You have not posted any listings yet"
-          message="List textbooks, hostel gear, or campus services for students at your institution."
+          message="List textbooks, hostel gear, or student services for comrades at your institution."
         />
       ) : (
         <>

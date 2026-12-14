@@ -190,7 +190,7 @@ export default function ListingsCatalogView({
 
           {showLifecycleFilter ? (
             <div className="filter-field">
-              <label htmlFor="filter-stage">Campus stage</label>
+              <label htmlFor="filter-stage">Student stage</label>
               <select
                 id="filter-stage"
                 value={searchParams.get('lifecycle_stage') || ''}
@@ -266,7 +266,7 @@ export default function ListingsCatalogView({
       </section>
 
       {loading ? (
-        <StateBanner variant="loading" title="Loading listings..." message="Fetching campus listings." />
+        <StateBanner variant="loading" title="Loading listings..." message="Fetching student listings." />
       ) : error ? (
         <StateBanner
           variant="error"

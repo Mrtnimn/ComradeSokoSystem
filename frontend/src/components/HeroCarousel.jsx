@@ -7,7 +7,7 @@ const SLIDES = [
     id: 'fresher',
     badge: 'Fresher Starter',
     title: 'Kit out your hostel room on day one',
-    copy: 'Mattresses, kettles, study lamps, and first-year textbooks from seniors at your campus.',
+    copy: 'Mattresses, kettles, study lamps, and first-year textbooks from seniors at your institution.',
     ctaLabel: 'Explore Fresher Starter',
     to: '/fresher-starter',
     tone: 'forest',
@@ -16,7 +16,7 @@ const SLIDES = [
     id: 'midstay',
     badge: 'Mid-Stay Swaps',
     title: 'Swap or upgrade gear mid-semester',
-    copy: 'Trade calculators, lab coats, routers, and electronics without leaving campus.',
+    copy: 'Trade calculators, lab coats, routers, and electronics with students nearby.',
     ctaLabel: 'Browse swaps & sales',
     to: '/browse',
     tone: 'amber',
@@ -61,7 +61,7 @@ export default function HeroCarousel() {
       className={`hero-carousel hero-carousel--${slide.tone}`}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Campus lifecycle highlights"
+      aria-label="Student lifecycle highlights"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

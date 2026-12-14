@@ -5,7 +5,7 @@ import { useAuth } from '../context/useAuth';
 import './Layout.css';
 
 const ROUTE_TITLES = {
-  '/': 'ComradeSoko — Student Campus Marketplace',
+  '/': 'ComradeSoko — Kenyan Student Marketplace',
   '/browse': 'Browse Listings — ComradeSoko',
   '/leavers-clearance': "Leavers' Clearance — ComradeSoko",
   '/fresher-starter': 'Fresher Starter — ComradeSoko',
@@ -191,11 +191,10 @@ export default function Layout() {
               ComradeSoko
             </Link>
             <p className="footer-tagline">
-              Built for Kenyan campus life: fresher essentials, mid-stay swaps, and leavers&apos;
-              clearance.
+              Built for Kenyan students across universities, colleges, TVETs, and polytechnics.
             </p>
             <p className="footer-note">
-              Meet on campus in daylight. Featured listings run on M-Pesa Daraja Sandbox.
+              Meet in daylight at a safe spot. Featured listings run on M-Pesa Daraja Sandbox.
             </p>
           </div>
 

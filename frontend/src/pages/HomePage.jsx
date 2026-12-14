@@ -12,7 +12,7 @@ const STAGE_CARDS = [
     id: 'fresher',
     stage: 'Stage 1 · Move In',
     title: 'Fresher Starter',
-    copy: 'Just joined campus? Grab mattresses, kettles, lamps, and first-year books from seniors.',
+    copy: 'Just started? Grab mattresses, kettles, lamps, and first-year books from seniors.',
     image: HOME_MEDIA.fresherStage,
     imageAlt: 'Hostel room furniture and essentials for incoming students',
     cta: 'Shop Fresher Starter',
@@ -61,9 +61,9 @@ export default function HomePage() {
             backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.82)), url(${HOME_MEDIA.heroBanner})`,
           }}
         >
-          <span className="badge-student-email">Kenyan Campus Marketplace</span>
+          <span className="badge-student-email">Kenyan Student Marketplace</span>
           <h1 id="home-heading" className="hero-title">
-            Buy &amp; sell with students on your campus.
+            Buy &amp; sell with students at your institution.
           </h1>
           <p className="hero-lead">
             Moving out? Clear your hostel fast. Just joined? Kit out your room for less—textbooks,
@@ -72,7 +72,7 @@ export default function HomePage() {
 
           <form className="hero-search" onSubmit={handleSearchSubmit} role="search">
             <label htmlFor="home-search-input" className="sr-only">
-              Search campus listings
+              Search student listings
             </label>
             <input
               id="home-search-input"
@@ -133,7 +133,7 @@ export default function HomePage() {
           <div className="step-card">
             <span className="step-num">1</span>
             <h3>Find what you need</h3>
-            <p>Search by campus, category, or price to spot deals near your hostel.</p>
+            <p>Search by institution, category, or price to spot deals near your hostel.</p>
           </div>
           <div className="step-card">
             <span className="step-num">2</span>
@@ -142,8 +142,8 @@ export default function HomePage() {
           </div>
           <div className="step-card">
             <span className="step-num">3</span>
-            <h3>Meet on campus &amp; pay</h3>
-            <p>Inspect the item in person in a safe campus spot before you pay.</p>
+            <h3>Meet in person &amp; pay</h3>
+            <p>Inspect the item in daylight at a safe spot near your institution before you pay.</p>
           </div>
         </div>
       </section>
@@ -151,7 +151,7 @@ export default function HomePage() {
       <section className="lifecycle-section" aria-labelledby="lifecycle-heading">
         <div className="lifecycle-header">
           <h2 id="lifecycle-heading" className="section-heading">
-            Shop by campus stage
+            Shop by student stage
           </h2>
           <p className="lifecycle-subtitle">
             Pick where you are in the semester—from moving in to clearing out.

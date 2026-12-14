@@ -46,7 +46,7 @@ export default function LoginPage() {
     <div className="container auth-page">
       <div className="auth-card">
         <h1 className="auth-title">Log in to ComradeSoko</h1>
-        <p className="auth-subtitle">Use your campus or personal email to manage listings.</p>
+        <p className="auth-subtitle">Use your student or personal email to manage listings.</p>
 
         <form className="form-stack" onSubmit={handleSubmit} noValidate>
           {errors.general.length > 0 && (

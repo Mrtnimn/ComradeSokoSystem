@@ -71,7 +71,7 @@ export default function SellerPage() {
     );
   }
 
-  const fullName = `${seller.first_name || ''} ${seller.last_name || ''}`.trim() || 'Campus Seller';
+  const fullName = `${seller.first_name || ''} ${seller.last_name || ''}`.trim() || 'Student Seller';
 
   return (
     <div className="container seller-page">
@@ -83,7 +83,7 @@ export default function SellerPage() {
           ) : null}
         </div>
         <p className="seller-meta">
-          {seller.institution?.name || 'Kenyan Campus'} · Member since {formatDate(seller.date_joined)}
+          {seller.institution?.name || 'Kenyan Institution'} · Member since {formatDate(seller.date_joined)}
         </p>
       </header>
 
